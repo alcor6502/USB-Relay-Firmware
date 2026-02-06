@@ -1,0 +1,72 @@
+{
+    "version":"2.0.0",
+    "tasks": [
+        {
+            "label": "List USB DFU devices",
+            "type": "shell",
+            "command": "/Applications/STM32CubeProgrammer.app/Contents/Resources/bin/STM32_Programmer_CLI",
+            "args": [
+                "-l",
+                "usb"
+            ],
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Flash via USB DFU",
+            "type": "shell",
+            "command": "/Applications/STM32CubeProgrammer.app/Contents/Resources/bin/STM32_Programmer_CLI",
+            "args": [
+                "--connect",
+                "port=usb1",
+                "--erase",
+                "all",
+                "--download",
+                "${workspaceFolder}/build/Release/USB-Relay-Firmware.elf",
+                "--verify"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "type": "cmake",
+            "label": "CMake: clean rebuild",
+            "command": "cleanRebuild",
+            "targets": [
+                "all"
+            ],
+            "preset": "Release",
+            "group": "build",
+            "problemMatcher": [],
+            "detail": "CMake template clean rebuild task"
+        }
+        // Task composto: Build Release → Flash
+        {
+            "label": "Build & Flash Release",
+            "dependsOn": [
+                "CMake: clean rebuild",
+                "Flash via USB DFU"
+            ],
+            "dependsOrder": "sequence",      // importante: esegue in ordine
+            "group": {
+                "kind": "build",
+                "isDefault": true                // questo lo rende il build di default (Ctrl+Shift+B)
+            },
+            "problemMatcher": []
+        }
+    ]
+}
